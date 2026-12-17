@@ -260,23 +260,3 @@ section { scroll-margin-top: 80px; }
 }
 .beam > * { position: relative; }
 @keyframes beam { to { --beam: 360deg; } }
-
-/* Tela de carregamento: contagem de 0 a 100% (mesma duração de LoadingScreen.tsx) */
-@property --pct { syntax: '<integer>'; initial-value: 0; inherits: false; }
-.intro-count { counter-reset: pct var(--pct); animation: intro-count 4.5s linear forwards; }
-.intro-count::after { content: counter(pct) '%'; }
-.intro-bar { width: 100%; transform-origin: left; animation: intro-bar 4.5s linear forwards; }
-.intro-step::after { content: 'iniciando ambiente'; animation: intro-step 4.5s linear forwards; }
-@keyframes intro-count { from { --pct: 0; } to { --pct: 100; } }
-@keyframes intro-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes intro-step {
-  0% { content: 'iniciando ambiente'; }
-  28% { content: 'compilando interface'; }
-  55% { content: 'conectando integrações'; }
-  82% { content: 'publicando'; }
-  100% { content: 'pronto'; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .intro .intro-count { animation: intro-count 4.5s linear forwards !important; }
-  .intro .intro-bar { animation: intro-bar 4.5s linear forwards !important; }
-}

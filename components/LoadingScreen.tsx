@@ -5,7 +5,26 @@ import { AnimatePresence, motion } from 'framer-motion'
 
 const DURATION = 4500 // tempo mínimo para acompanhar a contagem
 const HOLD = 700 // pausa em 100%
-// A contagem e a barra são feitas em CSS (globals.css, mesma duração) para começarem antes do JavaScript carregar.
+
+// Script embutido no HTML: a contagem começa antes do React carregar. Número e barra usam o mesmo valor,
+// sem contador em CSS, que pisca em navegadores de celular.
+const COUNTER = `(function(){
+  var d=${DURATION},s=performance.now(),last=-1;
+  var n=document.getElementById('intro-count'),b=document.getElementById('intro-bar'),l=document.getElementById('intro-step');
+  window.__introStart=s;
+  function tick(){
+    if(!n.isConnected)return;
+    var t=Math.min((performance.now()-s)/d,1),p=Math.floor(t*100);
+    b.style.transform='scaleX('+t+')';
+    if(p!==last){
+      last=p;
+      n.textContent=p+'%';
+      l.textContent=p<28?'iniciando ambiente':p<55?'compilando interface':p<82?'conectando integrações':p<100?'publicando':'pronto';
+    }
+    if(t<1)requestAnimationFrame(tick);
+  }
+  tick();
+})()`
 
 // Partículas soltas se organizam até formar o nome da empresa, como um código sendo compilado.
 export function LoadingScreen() {
@@ -56,11 +75,12 @@ export function LoadingScreen() {
     let frame = 0
     let done: ReturnType<typeof setTimeout>
     const start = performance.now()
-    // Tempo que falta para a contagem chegar a 100%, contado desde a abertura da página.
-    const duration = Math.max(DURATION - start, 1800)
+    // Momento em que a contagem chega a 100%.
+    const countEnd = ((window as { __introStart?: number }).__introStart ?? start) + DURATION
+    const duration = Math.max(countEnd - start, 1800)
     const finish = () => {
-      // Só sai depois que a página terminou de carregar.
-      if (document.readyState === 'complete') setVisible(false)
+      // Só sai depois da contagem terminar e da página carregar.
+      if (performance.now() >= countEnd + HOLD && document.readyState === 'complete') setVisible(false)
       else done = setTimeout(finish, 100)
     }
     const draw = (now: number) => {
@@ -77,7 +97,7 @@ export function LoadingScreen() {
         ctx.fillRect(x, y, small ? 1.9 : 2.4, small ? 1.9 : 2.4)
       }
       if (t < 1) frame = requestAnimationFrame(draw)
-      else done = setTimeout(finish, HOLD)
+      else finish()
     }
     frame = requestAnimationFrame(draw)
 
@@ -109,15 +129,16 @@ export function LoadingScreen() {
           <p className="absolute inset-x-0 top-[calc(50%+min(8vw,84px))] text-center whitespace-nowrap uppercase text-white/70 text-[10px] sm:text-sm tracking-[0.18em] sm:tracking-[0.35em]">
             Software Engineering Company
           </p>
-          <div className="intro absolute inset-x-0 bottom-[14%] mx-auto w-72 font-mono text-xs text-white/50" role="status" aria-label="Carregando">
+          <div className="absolute inset-x-0 bottom-[14%] mx-auto w-72 font-mono text-xs text-white/50" role="status" aria-label="Carregando">
             <div className="flex justify-between mb-2">
-              <span><span className="text-primary">&gt;</span> <span className="intro-step" /></span>
-              <span className="intro-count text-primary" />
+              <span><span className="text-primary">&gt;</span> <span id="intro-step" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: 'iniciando ambiente' }} /></span>
+              <span id="intro-count" className="text-primary tabular-nums" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '0%' }} />
             </div>
             <div className="h-px bg-white/10">
-              <div className="intro-bar h-px bg-gradient-primary" />
+              <div id="intro-bar" className="h-px w-full origin-left bg-gradient-primary" style={{ transform: 'scaleX(0)' }} suppressHydrationWarning />
             </div>
           </div>
+          <script dangerouslySetInnerHTML={{ __html: COUNTER }} />
         </motion.div>
       )}
     </AnimatePresence>
