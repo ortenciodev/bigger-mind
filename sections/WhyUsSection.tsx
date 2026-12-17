@@ -50,7 +50,7 @@ const reasons = [
     number: '05',
     icon: Cpu,
     title: 'Stack Tecnológico Moderno',
-    description: 'Utilizamos React, Next.js, Node.js, Python, Cloud AWS/GCP e as IAs mais avançadas. Tecnologia atual que não envelhece rápido.',
+    description: 'Utilizamos React, Next.js, Node.js, Python e Cloud AWS/GCP. Tecnologia atual que não envelhece rápido.',
     color: 'text-amber-400',
     iconBg: 'bg-amber-400/10',
     borderColor: 'border-amber-400/20',

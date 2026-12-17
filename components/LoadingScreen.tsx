@@ -1,94 +1,122 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import Image from 'next/image'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 
+const DURATION = 4500 // tempo mínimo para acompanhar a contagem
+const HOLD = 700 // pausa em 100%
+// A contagem e a barra são feitas em CSS (globals.css, mesma duração) para começarem antes do JavaScript carregar.
+
+// Partículas soltas se organizam até formar o nome da empresa, como um código sendo compilado.
 export function LoadingScreen() {
-  const [isVisible, setIsVisible] = useState(true)
-  const [progress, setProgress] = useState(0)
+  const ref = useRef<HTMLCanvasElement>(null)
+  const [visible, setVisible] = useState(true)
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(false), 2800)
-    const progressTimer = setInterval(() => {
-      setProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(progressTimer)
-          return 100
-        }
-        return prev + 2.5
-      })
-    }, 50)
+    // Com "reduzir movimento" ativo, a contagem continua e só o voo das partículas é desligado.
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+    const canvas = ref.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) {
+      setVisible(false)
+      return
+    }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const w = window.innerWidth
+    const h = window.innerHeight
+    canvas.width = w * dpr
+    canvas.height = h * dpr
+
+    // Desenha o nome fora da tela e usa os pixels como destino das partículas.
+    const off = document.createElement('canvas')
+    off.width = w
+    off.height = h
+    const o = off.getContext('2d', { willReadFrequently: true })!
+    // O nome fica sempre em uma linha: no celular a letra diminui até caber na largura.
+    const small = w < 640
+    o.font = '800 100px system-ui, sans-serif'
+    const size = Math.min((w * 0.86 * 100) / o.measureText('BIGGER MIND').width, 120)
+    o.font = `800 ${size}px system-ui, sans-serif`
+    o.textAlign = 'center'
+    o.textBaseline = 'middle'
+    o.fillStyle = '#fff'
+    o.fillText('BIGGER MIND', w / 2, h / 2)
+    const pixels = o.getImageData(0, 0, w, h).data
+    const gap = small ? 3 : 5
+    const dots: { x: number; y: number; sx: number; sy: number; lag: number }[] = []
+    for (let y = 0; y < h; y += gap)
+      for (let x = 0; x < w; x += gap)
+        if (pixels[(y * w + x) * 4 + 3] > 128) {
+          const angle = Math.random() * Math.PI * 2
+          const far = Math.max(w, h) * (0.3 + Math.random() * 0.5)
+          dots.push({ x, y, sx: w / 2 + Math.cos(angle) * far, sy: h / 2 + Math.sin(angle) * far, lag: (x / w) * 0.25 + Math.random() * 0.1 })
+        }
+
+    let frame = 0
+    let done: ReturnType<typeof setTimeout>
+    const start = performance.now()
+    // Tempo que falta para a contagem chegar a 100%, contado desde a abertura da página.
+    const duration = Math.max(DURATION - start, 1800)
+    const finish = () => {
+      // Só sai depois que a página terminou de carregar.
+      if (document.readyState === 'complete') setVisible(false)
+      else done = setTimeout(finish, 100)
+    }
+    const draw = (now: number) => {
+      const t = Math.min(Math.max((now - start) / duration, 0), 1)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, w, h)
+      for (const d of dots) {
+        const k = still ? 1 : Math.min(Math.max((t * 1.35 - d.lag) / 0.75, 0), 1)
+        const e = 1 - Math.pow(1 - k, 4)
+        const x = d.sx + (d.x - d.sx) * e
+        const y = d.sy + (d.y - d.sy) * e
+        const hue = 190 + (d.x / w) * 75
+        ctx.fillStyle = `hsla(${hue}, 100%, 64%, ${0.25 + e * 0.75})`
+        ctx.fillRect(x, y, small ? 1.9 : 2.4, small ? 1.9 : 2.4)
+      }
+      if (t < 1) frame = requestAnimationFrame(draw)
+      else done = setTimeout(finish, HOLD)
+    }
+    frame = requestAnimationFrame(draw)
+
+    document.body.style.overflow = 'hidden'
     return () => {
-      clearTimeout(timer)
-      clearInterval(progressTimer)
+      cancelAnimationFrame(frame)
+      clearTimeout(done)
+      document.body.style.overflow = ''
     }
   }, [])
 
+  useEffect(() => {
+    if (!visible) document.body.style.overflow = ''
+  }, [visible])
+
   return (
     <AnimatePresence>
-      {isVisible && (
+      {visible && (
         <motion.div
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.05 }}
-          transition={{ duration: 0.6, ease: 'easeInOut' }}
-          className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-dark-900"
+          data-intro
+          onClick={() => setVisible(false)}
+          exit={{ clipPath: 'inset(0 0 100% 0)' }}
+          transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+          style={{ clipPath: 'inset(0 0 0% 0)' }}
+          className="fixed inset-0 z-[9999] bg-dark-900"
         >
-          <div className="absolute inset-0 bg-grid-pattern opacity-100" />
-          <div className="absolute inset-0 bg-gradient-hero" />
-
-          <div className="relative z-10 flex flex-col items-center gap-8">
-            <motion.div
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.6, ease: 'backOut' }}
-              className="flex flex-col items-center"
-            >
-              <div className="relative mb-6">
-                <div className="w-20 h-20 flex items-center justify-center">
-                  <Image src="/logo.jpeg" alt="Bigger Mind" width={80} height={80} className="object-contain" />
-                </div>
-                <motion.div
-                  animate={{ scale: [1, 1.3, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl"
-                />
-              </div>
-
-              <motion.div
-                initial={{ y: 10, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="text-center"
-              >
-                <h1 className="text-3xl font-display font-bold text-white tracking-wide mb-1">
-                  BIGGER MIND
-                </h1>
-                <p className="text-sm text-white/40 tracking-[0.25em] uppercase font-medium">
-                  Digital Solutions
-                </p>
-              </motion.div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="w-64 flex flex-col items-center gap-3"
-            >
-              <div className="w-full h-0.5 bg-dark-400 rounded-full overflow-hidden">
-                <motion.div
-                  className="h-full bg-gradient-to-r from-primary to-secondary rounded-full"
-                  initial={{ width: '0%' }}
-                  animate={{ width: `${progress}%` }}
-                  transition={{ ease: 'linear' }}
-                />
-              </div>
-              <p className="text-xs text-white/30 font-mono">
-                {progress < 100 ? 'Inicializando...' : 'Pronto'}
-              </p>
-            </motion.div>
+          <div className="absolute inset-0 bg-grid-pattern" />
+          <canvas ref={ref} aria-hidden="true" className="absolute inset-0 w-full h-full" />
+          <p className="absolute inset-x-0 top-[calc(50%+min(8vw,84px))] text-center whitespace-nowrap uppercase text-white/70 text-[10px] sm:text-sm tracking-[0.18em] sm:tracking-[0.35em]">
+            Software Engineering Company
+          </p>
+          <div className="intro absolute inset-x-0 bottom-[14%] mx-auto w-72 font-mono text-xs text-white/50" role="status" aria-label="Carregando">
+            <div className="flex justify-between mb-2">
+              <span><span className="text-primary">&gt;</span> <span className="intro-step" /></span>
+              <span className="intro-count text-primary" />
+            </div>
+            <div className="h-px bg-white/10">
+              <div className="intro-bar h-px bg-gradient-primary" />
+            </div>
           </div>
         </motion.div>
       )}

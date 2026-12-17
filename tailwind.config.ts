@@ -9,6 +9,8 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // Sem estes valores, classes como border-white/8 caem na borda clara padrão.
+      opacity: { 8: '0.08', 12: '0.12' },
       colors: {
         dark: {
           900: '#020818',
@@ -51,6 +53,8 @@ const config: Config = {
         display: ['var(--font-space-grotesk)', 'system-ui', 'sans-serif'],
       },
       animation: {
+        'marquee': 'marquee 30s linear infinite',
+        'drift': 'drift 18s ease-in-out infinite alternate',
         'float': 'float 6s ease-in-out infinite',
         'float-slow': 'float 9s ease-in-out infinite',
         'float-fast': 'float 4s ease-in-out infinite',
@@ -69,6 +73,8 @@ const config: Config = {
         'orbit-reverse': 'orbit 12s linear infinite reverse',
       },
       keyframes: {
+        marquee: { to: { transform: 'translateX(-50%)' } },
+        drift: { to: { transform: 'scale(1.12) rotate(3deg)' } },
         float: {
           '0%, 100%': { transform: 'translateY(0px)' },
           '50%': { transform: 'translateY(-18px)' },

@@ -11,7 +11,7 @@ export function useNavbar() {
     const scrollY = window.scrollY
     setScrolled(scrollY > 20)
 
-    const sections = ['hero', 'servicos', 'por-que-nos', 'portfolio', 'depoimentos', 'contato']
+    const sections = ['hero', 'ia', 'servicos', 'trabalhos', 'sobre', 'processo', 'duvidas', 'contato']
     for (const section of sections.reverse()) {
       const el = document.getElementById(section)
       if (el && scrollY >= el.offsetTop - 100) {

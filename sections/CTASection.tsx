@@ -1,140 +1,61 @@
 'use client'
 
-import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
-import { MessageCircle, ArrowRight, Rocket, CheckCircle2, Clock, Shield } from 'lucide-react'
+import { useState } from 'react'
+import { MessageCircle } from 'lucide-react'
+import { Reveal } from '@/components/Reveal'
 import { getWhatsAppLink } from '@/utils/whatsapp'
 
-const quickBenefits = [
-  { icon: Clock, text: 'Resposta em até 30 minutos' },
-  { icon: Shield, text: 'Sem compromisso inicial' },
-  { icon: CheckCircle2, text: 'Diagnóstico gratuito' },
+// [nome completo, nome curto para telas estreitas]
+const needs = [
+  ['Website', 'Site'],
+  ['Landing page', 'Landing'],
+  ['Sistema', 'Sistema'],
+  ['Integração', 'Integração'],
+  ['Software sob medida', 'Software'],
 ]
 
 export function CTASection() {
-  const ref = useRef<HTMLElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-80px' })
+  const [name, setName] = useState('')
+  const [need, setNeed] = useState(needs[0][0])
+
+  const send = (e: React.FormEvent) => {
+    e.preventDefault()
+    const message = `Olá! Meu nome é ${name.trim()} e quero um diagnóstico gratuito. Preciso de: ${need}.`
+    window.open(getWhatsAppLink({ message }), '_blank', 'noopener,noreferrer')
+  }
 
   return (
-    <section ref={ref} className="relative section-padding overflow-hidden bg-dark-900">
-      <div className="absolute inset-0 bg-grid-pattern" />
-
-      <div className="absolute inset-0">
-        <div className="absolute top-0 left-1/4 w-[500px] h-[400px] bg-primary/10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-0 right-1/4 w-[500px] h-[400px] bg-secondary/10 rounded-full blur-[120px]" />
-      </div>
-
-      <div className="container-custom relative">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={isInView ? { opacity: 1, scale: 1 } : {}}
-          transition={{ duration: 0.8 }}
-          className="relative rounded-3xl overflow-hidden border border-white/10"
-        >
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-dark-600/90 to-secondary/15" />
-          <div className="absolute inset-0 bg-grid-pattern opacity-40" />
-
-          <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
-          <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-secondary/60 to-transparent" />
-
-          <div className="relative px-6 py-16 md:px-12 md:py-20 lg:px-20 text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.2 }}
-            >
-              <div className="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary items-center justify-center mb-6 shadow-glow-lg">
-                <Rocket className="w-8 h-8 text-dark-900" />
-              </div>
-            </motion.div>
-
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.3 }}
-              className="font-display text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-5 leading-tight"
-            >
-              Pronto para Transformar
-              <br />
-              <span className="text-gradient">seu Negócio</span>?
-            </motion.h2>
-
-            <motion.p
-              initial={{ opacity: 0, y: 15 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.4 }}
-              className="text-lg md:text-xl text-white/55 max-w-2xl mx-auto mb-8 leading-relaxed"
-            >
-              Fale com nossos especialistas agora mesmo. Vamos entender seu projeto, propor a melhor solução e te mostrar como a tecnologia pode elevar sua empresa ao próximo nível.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.5 }}
-              className="flex flex-wrap justify-center gap-4 mb-10"
-            >
-              {quickBenefits.map((b) => (
-                <div key={b.text} className="flex items-center gap-2">
-                  <b.icon className="w-4 h-4 text-primary flex-shrink-0" />
-                  <span className="text-sm text-white/60">{b.text}</span>
+    <section id="orcamento" className="relative section-padding">
+      <div className="container-custom">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2rem] border border-white/10 px-3 py-7 sm:p-12 lg:p-12 xl:p-16 grid lg:grid-cols-[5fr_6fr] gap-10 items-center">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-dark-600 to-secondary/30" />
+            <div className="relative">
+              <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.05] text-white">
+                Seu próximo cliente está procurando agora.
+              </h2>
+              <p className="mt-5 text-lg text-white/65">Conte o que precisa. A conversa continua no WhatsApp, sem cadastro e sem compromisso.</p>
+            </div>
+            <form onSubmit={send} className="relative rounded-2xl bg-dark-900/70 border border-white/10 p-4 sm:p-7 backdrop-blur">
+              <label htmlFor="nome" className="block text-sm font-semibold text-white/80 mb-2">Seu nome</label>
+              <input id="nome" required value={name} onChange={e => setName(e.target.value)} autoComplete="name" className="w-full rounded-xl bg-white/5 border border-white/15 px-4 py-3 text-white outline-none focus:border-primary" />
+              <fieldset className="mt-5">
+                <legend className="text-sm font-semibold text-white/80 mb-3">Do que você precisa?</legend>
+                <div className="flex gap-1 sm:gap-1.5">
+                  {needs.map(([full, short]) => (
+                    <button key={full} type="button" aria-label={full} aria-pressed={need === full} onClick={() => setNeed(full)} className={`flex-auto whitespace-nowrap rounded-full border px-1.5 py-2.5 text-[10px] sm:text-xs transition-colors ${need === full ? 'border-primary bg-primary text-dark-900 font-semibold' : 'border-white/15 text-white/70 hover:border-white/40'}`}>
+                      <span className="sm:hidden lg:inline xl:hidden">{short}</span>
+                      <span className="hidden sm:inline lg:hidden xl:inline">{full}</span>
+                    </button>
+                  ))}
                 </div>
-              ))}
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.6 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center"
-            >
-              <a
-                href={getWhatsAppLink({ message: 'Olá! Quero iniciar um projeto com a BIGGER MIND. Podem me atender agora?' })}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <motion.button
-                  whileHover={{ scale: 1.03, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="inline-flex items-center gap-3 bg-[#25D366] hover:bg-[#20BC5C] text-white font-bold px-10 py-5 rounded-2xl text-lg shadow-[0_8px_40px_rgba(37,211,102,0.4)] hover:shadow-[0_8px_60px_rgba(37,211,102,0.6)] transition-all duration-300"
-                >
-                  <MessageCircle className="w-6 h-6 fill-white" />
-                  Falar pelo WhatsApp Agora
-                  <ArrowRight className="w-5 h-5" />
-                </motion.button>
-              </a>
-
-              <a
-                href={getWhatsAppLink({ message: 'Olá! Gostaria de agendar uma reunião de diagnóstico gratuito com a equipe da BIGGER MIND.' })}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <motion.button
-                  whileHover={{ scale: 1.02, y: -1 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="inline-flex items-center gap-2 border-2 border-white/20 hover:border-white/40 text-white/80 hover:text-white font-semibold px-8 py-5 rounded-2xl text-base backdrop-blur-sm transition-all duration-300"
-                >
-                  Agendar diagnóstico grátis
-                </motion.button>
-              </a>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ delay: 0.8 }}
-              className="mt-10 flex flex-wrap items-center justify-center gap-6"
-            >
-              {[
-                '✦ Orçamento sem compromisso',
-                '✦ NDA assinado na primeira reunião',
-                '✦ Proposta em até 48h',
-              ].map(item => (
-                <span key={item} className="text-xs text-white/35">{item}</span>
-              ))}
-            </motion.div>
+              </fieldset>
+              <button type="submit" className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] hover:bg-[#20BC5C] py-4 font-bold text-white transition-colors">
+                <MessageCircle className="w-5 h-5" /> Continuar no WhatsApp
+              </button>
+            </form>
           </div>
-        </motion.div>
+        </Reveal>
       </div>
     </section>
   )

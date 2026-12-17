@@ -7,16 +7,18 @@ import { getWhatsAppLink } from '@/utils/whatsapp'
 
 const footerLinks = {
   services: [
+    { label: 'Criação de Websites', href: '#servicos' },
+    { label: 'Landing Pages', href: '#servicos' },
+    { label: 'Sistemas', href: '#servicos' },
+    { label: 'Integrações', href: '#servicos' },
     { label: 'Desenvolvimento de Software', href: '#servicos' },
-    { label: 'Automação com IA', href: '#servicos' },
-    { label: 'Sites Profissionais', href: '#servicos' },
-    { label: 'APIs e Integrações', href: '#servicos' },
-    { label: 'Sistemas Empresariais', href: '#servicos' },
-    { label: 'Bots Inteligentes', href: '#servicos' },
+    { label: 'Inteligência Artificial', href: '#ia' },
   ],
   company: [
-    { label: 'Por Que Nós', href: '#por-que-nos' },
-    { label: 'Contato', href: '#contato' },
+    { label: 'Trabalhos', href: '#trabalhos' },
+    { label: 'Sobre', href: '#sobre' },
+    { label: 'Como funciona', href: '#processo' },
+    { label: 'Contato', href: '#orcamento' },
   ],
 }
 
@@ -129,7 +131,7 @@ export function Footer() {
             © {new Date().getFullYear()} BIGGER MIND. Todos os direitos reservados.
           </p>
           <p className="text-xs text-white/30">
-            Feito com <span className="text-primary">♥</span> para transformar negócios
+            Feito pensado para transformar seu negócio.
           </p>
         </div>
       </div>

@@ -10,7 +10,7 @@ export function WhatsAppButton() {
 
   const messages = [
     { label: 'Desenvolvimento de Software', key: 'software' },
-    { label: 'Automação com IA', key: 'ai' },
+    { label: 'Landing Page', key: 'landing' },
     { label: 'Site Profissional', key: 'website' },
     { label: 'Falar com especialista', key: 'general' },
   ]
@@ -18,7 +18,7 @@ export function WhatsAppButton() {
   const handleClick = (messageKey: string) => {
     const messageMap: Record<string, string> = {
       software: 'Olá! Tenho interesse em Desenvolvimento de Software Sob Medida. Podemos conversar?',
-      ai: 'Olá! Quero saber mais sobre Automação com Inteligência Artificial para meu negócio.',
+      landing: 'Olá! Quero uma landing page para meu negócio. Como funciona?',
       website: 'Olá! Preciso de um site profissional para minha empresa. Como funciona?',
       general: 'Olá! Vim pelo site da BIGGER MIND e gostaria de falar com um especialista.',
     }
@@ -87,12 +87,6 @@ export function WhatsAppButton() {
             <MessageCircle className="w-7 h-7 text-white fill-white" />
           )}
         </motion.div>
-
-        {!isExpanded && (
-          <span className="absolute top-0 right-0 w-4 h-4 rounded-full bg-red-500 border-2 border-dark-900 flex items-center justify-center">
-            <span className="text-[8px] text-white font-bold">1</span>
-          </span>
-        )}
 
         <motion.div
           className="absolute inset-0 rounded-2xl bg-[#25D366]"

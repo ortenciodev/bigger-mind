@@ -19,25 +19,24 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://biggermind.com.br'
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'BIGGER MIND | Desenvolvimento de Software & Automação com IA',
+    default: 'BIGGER MIND | Websites, Sistemas e Desenvolvimento de Software',
     template: '%s | BIGGER MIND',
   },
   description:
-    'Desenvolvemos software sob medida, sistemas web, automações com IA, sites institucionais, integrações e APIs. Transforme seu negócio com tecnologia de alto padrão.',
+    'Criação de websites, landing pages, sistemas, integrações, inteligência artificial e desenvolvimento de software sob medida. Transforme seu negócio com tecnologia de alto padrão.',
   keywords: [
     'desenvolvimento de software',
-    'automação com IA',
+    'criação de websites',
+    'landing pages',
     'sistemas web',
-    'inteligência artificial',
     'desenvolvimento de sites',
     'APIs e integrações',
     'ERP',
     'CRM',
-    'chatbot',
     'software sob medida',
     'agência de tecnologia',
     'desenvolvimento de aplicativos',
-    'São Paulo',
+    'Curitiba',
     'Brasil',
   ],
   authors: [{ name: 'BIGGER MIND' }],
@@ -47,23 +46,14 @@ export const metadata: Metadata = {
     locale: 'pt_BR',
     url: siteUrl,
     siteName: 'BIGGER MIND',
-    title: 'BIGGER MIND | Desenvolvimento de Software & Automação com IA',
+    title: 'BIGGER MIND | Websites, Sistemas e Desenvolvimento de Software',
     description:
-      'Desenvolvemos software sob medida, sistemas web, automações com IA e muito mais. Tecnologia que transforma negócios.',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'BIGGER MIND',
-      },
-    ],
+      'Websites, landing pages, sistemas, integrações e software sob medida. Tecnologia que transforma negócios.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'BIGGER MIND | Desenvolvimento de Software & Automação com IA',
+    title: 'BIGGER MIND | Websites, Sistemas e Desenvolvimento de Software',
     description: 'Transformamos ideias em soluções digitais de alto impacto.',
-    images: ['/og-image.png'],
   },
   robots: {
     index: true,
@@ -81,7 +71,6 @@ export const metadata: Metadata = {
     shortcut: '/logo.jpeg',
     apple: '/logo.jpeg',
   },
-  manifest: '/site.webmanifest',
 }
 
 export default function RootLayout({
@@ -92,6 +81,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body className="bg-dark-900 text-white antialiased">
+        <noscript><style>{`[data-intro]{display:none}`}</style></noscript>
         {children}
       </body>
     </html>

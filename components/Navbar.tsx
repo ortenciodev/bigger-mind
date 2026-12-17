@@ -9,9 +9,12 @@ import { getWhatsAppLink } from '@/utils/whatsapp'
 import { cn } from '@/utils/cn'
 
 const navLinks = [
+  { label: 'IA', id: 'ia' },
   { label: 'Serviços', id: 'servicos' },
-  { label: 'Por Que Nós', id: 'por-que-nos' },
-  { label: 'Contato', id: 'contato' },
+  { label: 'Trabalhos', id: 'trabalhos' },
+  { label: 'Sobre', id: 'sobre' },
+  { label: 'Como funciona', id: 'processo' },
+  { label: 'Dúvidas', id: 'duvidas' },
 ]
 
 export function Navbar() {
@@ -33,7 +36,7 @@ export function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 lg:h-20">
             <button
-              onClick={() => scrollToSection('hero')}
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               className="flex items-center gap-2.5 group"
             >
               <div className="w-9 h-9 flex items-center justify-center">
